@@ -406,8 +406,8 @@ Yerelde CI adımlarının birebir tekrarı:
 | Zorunlu testler | `mvn -B test -DexcludedGroups=hata` | ✓ **107 test, 0 hata** |
 | Hata testleri | `mvn -B test -Dgroups=hata` | **43 test, 43 kırmızı** (beklenen) |
 
-**GitHub Actions** — çalışma [#48529619687](https://github.com/Mecitt44/bil002-bankaccount-test-suite/actions/runs/48529619687)
-(commit `985552b`): **success** ✓. Tüm adımlar yeşil.
+**GitHub Actions** — çalışma [#48529908045](https://github.com/Mecitt44/bil002-bankaccount-test-suite/actions/runs/48529908045)
+(commit `8468456`): **success** ✓. Tüm adımlar yeşil.
 
 | Adım | Sonuç |
 |---|---|

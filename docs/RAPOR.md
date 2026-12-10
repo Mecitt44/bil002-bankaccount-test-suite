@@ -341,8 +341,28 @@ Hesap numarası `hesapNo/hesapNo2/hesapNo3` ortam değişkenleriyle taşınır. 
 
 Canlı servis: `https://lab.mykucukkara.com/s/<TOKEN>/` (token repoya yazılmadı).
 
-_(Canlı servis sonuçları buraya eklenecek: Postman koleksiyonunun `BIL002-Canli` ortamıyla çalıştırılması ve JMeter
-planının canlı servise yöneltilmesi. Komutlar: `docs/postman/README.md`, `performans/README.md`.)_
+**Postman kabul testi (canlı servis, `BIL002-Canli` ortamı, Collection Runner, 1 iterasyon):**
+
+| Ölçüt | Yerel (localhost:8080) | Canlı (lab.mykucukkara.com) |
+|---|---|---|
+| İstek sayısı | 35 | 35 |
+| Doğrulama (pm.test) | 55 | 55 |
+| Geçen | 46 | 46 |
+| Kırmızı | 9 | 9 |
+| Hata (bağlantı/script) | 0 | 0 |
+| Toplam süre | 0,71 sn | 14,44 sn |
+| Ortalama yanıt süresi | 8 ms | 329 ms |
+
+**Yorum:**
+
+- Canlı servis yerel çalıştırmayla **birebir aynı davranışı** gösterdi: 9 kırmızı doğrulamanın tamamı `[HATA H-xx]`
+  etiketli isteklere ait (H-01, H-02, H-04, H-08, H-09, H-10, H-11, H-12, H-14). Örneğin API-31'de bakiyeli hesap
+  kapatma isteği `409` yerine `200` döndü (H-11). Hata etiketi taşımayan 26 isteğin tüm doğrulamaları geçti.
+- Canlı ortamda yerelde görülmeyen yeni bir sapma (farklı durum kodu, farklı hata gövdesi, beklenmeyen 5xx) **bulunmadı**.
+  Bu, raporlanan hataların yerel kurulumdan kaynaklanmadığını, uygulamanın kendisinde olduğunu doğrular.
+- Ortalama yanıt süresi (329 ms) yerelden yüksek; fark ağ gecikmesi ve HTTPS/ters vekil katmanından geliyor.
+  Tek kullanıcılı akışta zaman aşımı veya hata yok.
+- Ekran görüntüsü repoya eklenmedi: istek adreslerinde kişisel token görünüyor.
 
 ---
 

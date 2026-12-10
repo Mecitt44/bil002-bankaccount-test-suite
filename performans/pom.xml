@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JMeter yük testini Maven ile çalıştırmak için ayrı (ana projeden bağımsız) pom.
+  Yerel:  mvn -f performans/pom.xml verify
+  Canlı:  mvn -f performans/pom.xml verify -Dprotocol=https -Dhost=lab.mykucukkara.com -Dport=443 -DbasePath=/s/TOKEN
+  JMeter GUI ile de açılabilir: performans/bankaccount-yuk-testi.jmx
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>tr.edu.sakarya.bil002</groupId>
+    <artifactId>bankaccount-performans</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <protocol>http</protocol>
+        <host>localhost</host>
+        <port>8080</port>
+        <basePath></basePath>
+        <users>50</users>
+        <duration>60</duration>
+        <thinkTime>500</thinkTime>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>com.lazerycode.jmeter</groupId>
+                <artifactId>jmeter-maven-plugin</artifactId>
+                <version>3.7.0</version>
+                <executions>
+                    <execution>
+                        <id>configuration</id>
+                        <goals><goal>configure</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>jmeter-tests</id>
+                        <goals><goal>jmeter</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>jmeter-check-results</id>
+                        <goals><goal>results</goal></goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <jmeterVersion>5.6.3</jmeterVersion>
+                    <testFilesDirectory>${project.basedir}</testFilesDirectory>
+                    <testFilesIncluded>
+                        <jMeterTestFile>bankaccount-yuk-testi.jmx</jMeterTestFile>
+                    </testFilesIncluded>
+                    <generateReports>true</generateReports>
+                    <resultsFileFormat>csv</resultsFileFormat>
+                    <ignoreResultFailures>true</ignoreResultFailures>
+                    <propertiesUser>
+                        <protocol>${protocol}</protocol>
+                        <host>${host}</host>
+                        <port>${port}</port>
+                        <basePath>${basePath}</basePath>
+                        <users>${users}</users>
+                        <duration>${duration}</duration>
+                        <thinkTime>${thinkTime}</thinkTime>
+                    </propertiesUser>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

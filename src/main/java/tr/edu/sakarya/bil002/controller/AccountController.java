@@ -1,6 +1,8 @@
 package tr.edu.sakarya.bil002.controller;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import jakarta.validation.Valid;
 
@@ -19,6 +21,8 @@ import tr.edu.sakarya.bil002.dto.DepositRequest;
 import tr.edu.sakarya.bil002.dto.WithdrawRequest;
 import tr.edu.sakarya.bil002.model.Account;
 import tr.edu.sakarya.bil002.model.Transaction;
+import tr.edu.sakarya.bil002.model.TransactionStatus;
+import tr.edu.sakarya.bil002.model.TransactionType;
 import tr.edu.sakarya.bil002.service.AccountService;
 
 @RestController
@@ -85,5 +89,26 @@ public class AccountController {
     @GetMapping("/{accountNumber}/transactions")
     public ResponseEntity<List<Transaction>> getTransactions(@PathVariable String accountNumber) {
         return ResponseEntity.ok(accountService.getTransactionHistory(accountNumber));
+    }
+
+    @GetMapping("/{accountNumber}/summary")
+    public ResponseEntity<Map<String, Object>> getSummary(@PathVariable String accountNumber) {
+        List<Transaction> history = accountService.getTransactionHistory(accountNumber);
+        double deposited = 0.0;
+        double withdrawn = 0.0;
+        for (Transaction t : history) {
+            if (t.getStatus() == TransactionStatus.SUCCESS && t.getType() == TransactionType.DEPOSIT) {
+                deposited += t.getAmount();
+            }
+            if (t.getStatus() == TransactionStatus.SUCCESS && t.getType() == TransactionType.WITHDRAWAL) {
+                withdrawn += t.getAmount();
+            }
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("accountNumber", accountNumber);
+        body.put("totalDeposited", deposited);
+        body.put("totalWithdrawn", withdrawn);
+        body.put("transactionCount", history.size());
+        return ResponseEntity.ok(body);
     }
 }

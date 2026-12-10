@@ -266,6 +266,20 @@ class AccountServiceBlackBoxTest {
 
     @Test
     @Tag("hata")
+    @DisplayName("DT-K4 | R-4.3: hedef CLOSED -> transfer reddedilmeli (Rapor: H-08)")
+    void transfer_hedefKapali_reddedilmeli() {
+        Account kaynak = yeniHesap("STANDARD", 1000.0);
+        Account hedef = yeniHesap("STANDARD", 0.0);
+        accountService.closeAccount(hedef.getAccountNumber());
+
+        assertThrows(InvalidAccountStateException.class,
+                () -> accountService.transfer(kaynak.getAccountNumber(), hedef.getAccountNumber(), 100.0));
+        assertEquals(1000.0, bakiye(kaynak), DELTA);
+        assertEquals(0.0, bakiye(hedef), DELTA);
+    }
+
+    @Test
+    @Tag("hata")
     @DisplayName("DT-K5 | R-4.4: aynı hesaba transfer reddedilmeli (Rapor: H-09)")
     void transfer_ayniHesap_reddedilmeli() {
         Account hesap = yeniHesap("STANDARD", 1000.0);

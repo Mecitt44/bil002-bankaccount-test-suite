@@ -408,8 +408,41 @@ TUTARLILIK BC: B=973.0, C=1018.0, toplam=1991.0 (beklenen 2000)
 - Bu iki hata **tek istekle görünmez**; yalnızca eşzamanlılık altında ortaya çıkar. JUnit ile de tekrarlanabilir hale
   getirildi: `EszamanlilikTest` (16 iş parçacığı × 40 işlem). Ardışık 3 çalıştırmanın 3'ünde de kırmızı oldu.
 
-_(Canlı servis çalıştırması: `mvn -f performans/pom.xml verify -Dprotocol=https -Dhost=lab.mykucukkara.com -Dport=443
--DbasePath=/s/<TOKEN>` — sonuçlar `performans/sonuclar/canli/` altına eklenecek.)_
+**Canlı servis çalıştırması (lab.mykucukkara.com, 10.12.2026 16:06–16:08)** — komut:
+`mvn -f performans/pom.xml verify -Dprotocol=https -Dhost=lab.mykucukkara.com -Dport=443 -DbasePath=/s/<TOKEN>`.
+Aynı plan ve parametreler kullanıldı: 50 kullanıcı × 60 sn, 20 kullanıcı × 30 sn, 500 ms düşünme süresi.
+Ham `.csv` sonuç dosyası repoya eklenmedi, çünkü her satırdaki URL kişisel token'ı içeriyor. Değerler JMeter HTML
+raporunun *Statistics* tablosundan ve JMeter log dosyasından alındı.
+
+| Senaryo | Kullanıcı Sayısı | İstek | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
+|---|---|---|---|---|---|---|
+| POST deposit 10 TL (aynı hesap) | 50 | 2.196 | 152,01 | 184,30 | ≈37 | 0,00 |
+| GET bakiye sorgula | 50 | 2.167 | 145,99 | 175,00 | ≈37 | 0,00 |
+| POST transfer B → C 1 TL | 20 | 447 | 150,33 | 172,40 | 15,07 | **0,89** |
+| POST transfer C → B 1 TL | 20 | 436 | 141,43 | 158,00 | 15,13 | **0,92** |
+| **Toplam** (hazırlık ve kontrol dahil) | — | 5.253 | 148,71 | 175,00 | 56,31 | 0,19 |
+
+Bu toplamdaki 10 hatanın kaynağı şöyle: 8'i transferlerden gelen `500 Internal Server Error`, 2'si de aşağıdaki
+tutarlılık kontrollerinden (KONTROL örnekleri).
+
+```
+TUTARLILIK A: Basarili DEPOSIT kaydi=2196, beklenen bakiye=21960.0, gercek bakiye=19850.0, fark=2110.0
+TUTARLILIK BC: B=981.0, C=1015.0, toplam=1996.0 (beklenen 2000)
+```
+
+**Yerel ve canlı karşılaştırması:**
+
+- **Hız:** Canlıda ortalama yanıt süresi ~1,4 ms'den ~149 ms'ye çıktı. Bu ağ ve HTTPS gecikmesinden geliyor.
+  En uzun yanıt 2.306 ms oldu. 90p 175 ms'de kaldı, yani yük altında belirgin bir yavaşlama ya da darboğaz yok.
+  Yanıtlar yavaşladığı için aynı sürede daha az istek gönderildi: 6.868 yerine 5.253.
+- **H-15 canlıda da tekrarlandı:** 2.196 başarılı yatırma işlemine rağmen bakiye 21.960 yerine 19.850 TL.
+  **2.110 TL (%9,6) kayıp** var. Oran yereldeki %32,8'den düşük, çünkü ağ gecikmesi istekleri zamana yayıyor ve
+  çakışma ihtimali azalıyor. Ama hata ortamdan bağımsız: eşzamanlı istek olan her yerde para kaybediliyor.
+- **H-16 canlıda da tekrarlandı:** Transferlerin %0,9'u `500` ile düştü (deadlock). B + C toplamı 2.000 yerine
+  1.996 TL, yani 4 TL kayıp var.
+- **Sonuç:** Servis performans hedefleri açısından yeterli, ama veri tutarlılığı açısından **üretime uygun değil**.
+  Hesap bakiyesi güncellemelerine iyimser kilit (`@Version` + yeniden deneme) ya da kötümser kilit (`PESSIMISTIC_WRITE`)
+  eklenmeli. Transferde de hesaplar sabit bir sırayla kilitlenmeli (ör. hesap numarasına göre).
 
 ---
 

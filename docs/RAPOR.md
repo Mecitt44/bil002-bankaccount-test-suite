@@ -1,9 +1,9 @@
 # BIL 002 Dönem Projesi Test Raporu
 
-**Öğrenci Adı:** _(doldurulacak)_
-**Öğrenci No:** _(doldurulacak)_
-**Tarih:** 18 Aralık 2026
-**Kısım 1 Repo URL (BankAccount):** https://github.com/Mecitt44/bil002-bankaccount-test-suite
+**Öğrenci Adı:** MAJD HASAN ALI ALI  
+**Öğrenci No:** 24010903105  
+**Tarih:** 18 Aralık 2026  
+**Kısım 1 Repo URL (BankAccount):** https://github.com/Mecitt44/bil002-bankaccount-test-suite  
 **Kısım 2 Repo URL (Selenium + Cucumber):** _(doldurulacak)_
 
 > Bu rapor BYS üzerinden teslim edilir (son tarih: **18 Aralık 2026 Cuma**). Bölüm 1–10 **Kısım 1**'i,

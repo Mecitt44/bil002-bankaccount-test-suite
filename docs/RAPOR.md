@@ -406,7 +406,20 @@ Yerelde CI adımlarının birebir tekrarı:
 | Zorunlu testler | `mvn -B test -DexcludedGroups=hata` | ✓ **107 test, 0 hata** |
 | Hata testleri | `mvn -B test -Dgroups=hata` | **43 test, 43 kırmızı** (beklenen) |
 
-_(GitHub Actions çalışma ekran görüntüsü ve Summary sayfasındaki `@hata` özeti push sonrası `docs/img/` altına eklenecek.)_
+**GitHub Actions** — çalışma [#48529619687](https://github.com/Mecitt44/bil002-bankaccount-test-suite/actions/runs/48529619687)
+(commit `985552b`): **success** ✓. Tüm adımlar yeşil.
+
+| Adım | Sonuç |
+|---|---|
+| Checkstyle kontrolü | ✓ |
+| Derleme | ✓ |
+| Testleri çalıştır (`-DexcludedGroups=hata`) | ✓ `Tests run: 107, Failures: 0, Errors: 0` |
+| Bulunan hata testlerini çalıştır (`@hata`) | kırmızı (beklenen, `continue-on-error`) `Tests run: 43, Failures: 40, Errors: 3` |
+| Summary — `@hata` özeti | **Toplam: 43 · Hatayı yakalayan (kırmızı): 43 · Geçen: 0** |
+| JaCoCo raporu + artifact'lar | ✓ |
+
+![CI pipeline](img/ci-pipeline.png)
+![CI @hata özeti](img/ci-hata-ozeti.png)
 
 ---
 

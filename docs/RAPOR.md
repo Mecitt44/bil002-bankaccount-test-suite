@@ -4,7 +4,7 @@
 **Öğrenci No:** 24010903105  
 **Tarih:** 18 Aralık 2026  
 **Kısım 1 Repo URL (BankAccount):** https://github.com/Mecitt44/bil002-bankaccount-test-suite  
-**Kısım 2 Repo URL (Selenium + Cucumber):** _(doldurulacak)_
+**Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/Mecitt44/bil002-selenium-cucumber
 
 > Bu rapor BYS üzerinden teslim edilir (son tarih: **18 Aralık 2026 Cuma**). Bölüm 1–10 **Kısım 1**'i,
 > en sondaki **Kısım 2** başlığı Selenium/Cucumber çalışmasını kapsar.
@@ -648,7 +648,84 @@ testlerin çalıştırılmasıyla doğrulanmıştır.
 
 > Ayrıntılı gereksinimler: Kısım 2 — Selenium + Cucumber
 
-_(Kısım 2 ayrı repoda hazırlandıktan sonra doldurulacak.)_
+Repo: https://github.com/Mecitt44/bil002-selenium-cucumber. Kullanılan araçlar: Java 17, Maven, Selenium 4.25,
+Cucumber-JVM 7.18.1, JUnit 5 Platform Suite ve PicoContainer.
+
+### K2.1 Seçilen Uygulama
+- **Site / uygulama:** SauceDemo (Swag Labs), https://www.saucedemo.com
+- **Neden seçildi:**
+  - Proje dokümanında önerilen site bu.
+  - Gerçek bir e-ticaret akışı var: giriş, ürün listesi, sepet ve ödeme.
+  - Hazır test kullanıcıları var, örneğin `standard_user` ve `locked_out_user`.
+  - Elemanlarda kararlı `data-test` öznitelikleri bulunuyor.
+  - Kayıt gerektirmiyor ve veriler kalıcı değil, bu yüzden testler tekrarlanabilir.
+- **Test edilen akışlar:**
+  1. Giriş ve çıkış (geçerli ve geçersiz kimlik bilgileri)
+  2. Ürün listesi, sıralama ve sepet yönetimi
+  3. Ödeme ve sipariş tamamlama (form doğrulama ve tutar hesabı)
+
+### K2.2 Senaryo Tablosu
+
+| Feature Dosyası | Senaryo Sayısı | Pozitif/Negatif | Scenario Outline? | Kısa Açıklama |
+|---|---|---|---|---|
+| `giris.feature` | 3 (6 çalıştırma) | 2 pozitif, 1 negatif (4 örnek) | Evet (4 örnek) | Başarılı giriş. Boş kullanıcı adı, boş şifre, yanlış şifre ve kilitli kullanıcı için birebir hata mesajı. Menüden çıkış. |
+| `urunler_ve_sepet.feature` | 4 (7 çalıştırma) | 4 pozitif | Evet (4 örnek) | Sepete 2 ürün ekleme (rozet ve sepet içeriği). Listeden ve sepet sayfasından ürün çıkarma. 4 sıralama seçeneğinde liste sırası ve ilk ürün. |
+| `odeme.feature` | 2 (4 çalıştırma) | 1 pozitif, 1 negatif (3 örnek) | Evet (3 örnek) | Uçtan uca sipariş: ara toplam 39,98 ve toplam = ara toplam + vergi, ardından onay mesajı. Ad, soyad veya posta kodu eksikken hata mesajı. |
+| **Toplam** | **9 senaryo / 17 çalıştırma** | | **3 Scenario Outline** | Her senaryoda en az bir JUnit 5 doğrulaması var. |
+
+### K2.3 Page Object Model Yapısı
+
+| Page Sınıfı | Sorumluluğu (hangi sayfa/eleman) |
+|---|---|
+| `BasePage` | Ortak taban sınıf. Tutar: `WebDriver`, 10 sn'lik `WebDriverWait`. Ortak metotlar: `gorunurBekle`, `tikla` (`elementToBeClickable`), `yaz`, `metin`, `urlIcerirBekle`. Ürün adından `data-test` kimliği üretir. |
+| `LoginPage` | Giriş sayfası. Elemanlar: kullanıcı adı, şifre, giriş butonu, hata mesajı. |
+| `InventoryPage` | Ürün listesi. İşlevler: başlık, ürün adları ve fiyatları, sepete ekleme ve çıkarma, sıralama (`Select`), sepet rozeti ve sepet linki. Yan menüden çıkış yapar. |
+| `CartPage` | Sepet sayfası. İşlevler: ürün listesi, ürün çıkarma, ödemeye geçiş. |
+| `CheckoutPage` | Ödeme akışının üç adımı. Bilgi formu: ad, soyad, posta kodu ve hata mesajı. Özet: ara toplam, vergi ve toplam. Onay: `complete-header`. |
+
+Adım (step) sınıfları `GirisAdimlari`, `UrunVeSepetAdimlari` ve `OdemeAdimlari`'dır. Bu sınıflarda hiçbir `By` ya da
+`findElement` çağrısı yok; yalnızca sayfa metotlarını kullanıyorlar. `WebDriver`, senaryo başına `TestBaglami` nesnesiyle
+paylaşılıyor (PicoContainer). `Hooks` sınıfı senaryo sonunda tarayıcıyı kapatıyor ve başarısız senaryoya ekran
+görüntüsü ekliyor.
+
+### K2.4 Bekleme (Wait) Stratejisi
+
+- Örtük bekleme bilerek kapatıldı (`implicitlyWait(Duration.ZERO)`), çünkü açık beklemeyle karışırsa bekleme
+  süreleri öngörülemez hale geliyor.
+- Tüm beklemeler `BasePage` içinde `WebDriverWait` + `ExpectedConditions` ile yapılıyor:
+  - Elemanın görünmesini beklerken: `visibilityOfElementLocated`
+  - Tıklamadan önce: `elementToBeClickable`
+  - Sayfa geçişlerinde: `urlContains`, örneğin `/checkout-step-two.html`
+  - Listelerde: `visibilityOfAllElementsLocatedBy`
+- Sepete ekleme işleminden sonra butonun "Remove" haline gelmesi bekleniyor. Böylece rozet okunmadan önce React
+  güncellemesi tamamlanmış oluyor. Sepetten çıkarmada da elemanın DOM'dan kalkması özel bir koşulla bekleniyor
+  (`d -> d.findElements(...).isEmpty()`).
+- Projede hiç `Thread.sleep` kullanılmadı.
+
+### K2.5 Karşılaşılan Sorunlar ve Çözümler
+
+| Sorun | Çözüm |
+|---|---|
+| Ortamdaki eski `chromedriver` (v147) PATH'te olduğu için Chrome 158 ile oturum açılamadı: `session not created`. | PATH'teki eski sürücü devreden çıkarıldı. Sürücü, Selenium Manager'ın tarayıcı sürümüne göre otomatik indirmesine bırakıldı. Gerekirse farklı bir Chrome/Chromium `-Dchrome.binary` ile seçilebiliyor. |
+| Sepet rozeti tıklamadan hemen sonra okunduğunda bazen eski değer geliyordu. | Ekle/çıkar metotları, butonun durum değiştirmesini (Add ↔ Remove) bekledikten sonra dönüyor. |
+| Sepet boşken rozet elemanı DOM'da hiç olmuyor, bu yüzden beklemek zaman aşımına düşüyordu. | `sepetteKacUrunVar()` önce elemanın var olup olmadığına bakıyor (`findElements(...).isEmpty()`), yoksa 0 döndürüyor. |
+| Ürün butonlarının locator'ı her ürün için ayrı. | `data-test` kimliği ürün adından türetiliyor (`Sauce Labs Backpack` → `add-to-cart-sauce-labs-backpack`), böylece tek metot tüm ürünleri karşılıyor. |
+| Senaryolar arasında sepet durumu taşınabilirdi. | Her senaryo yeni bir tarayıcı oturumunda çalışıyor (`TestBaglami` + `@After` ile `quit`). |
+
+### K2.6 Çalıştırma Sonucu
+
+Komut: `mvn test -Dheadless=true` (Chromium 158, headless).
+
+```
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.54 s -- in tr.edu.sakarya.bil002.selenium.RunCucumberTest
+[INFO] BUILD SUCCESS
+```
+
+- **9 senaryo, 17 çalıştırma: hepsi geçti.** HTML raporu `target/cucumber-rapor/index.html` dosyasında. Repo, GitHub
+  Actions'ta da (`.github/workflows/ci.yml`) aynı komutla headless Chrome üzerinde çalışıyor.
+- **Doğrulamaların gerçekten çalıştığını kontrol ettim.** `odeme.feature` dosyasında beklenen ara toplamı kasıtlı
+  olarak 39,99 yaptım. Senaryo `AssertionFailedError: expected: <39.99> but was: <39.98>` hatasıyla kırmızıya döndü.
+  Sonra değeri geri aldım.
 
 ### K2.1 Seçilen Uygulama
 - **Site / uygulama:**

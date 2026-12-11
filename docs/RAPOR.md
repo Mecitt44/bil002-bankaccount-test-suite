@@ -727,24 +727,3 @@ Komut: `mvn test -Dheadless=true` (Chromium 158, headless).
 - **Doğrulamaların gerçekten çalıştığını kontrol ettim.** `odeme.feature` dosyasında beklenen ara toplamı kasıtlı
   olarak 39,99 yaptım. Senaryo `AssertionFailedError: expected: <39.99> but was: <39.98>` hatasıyla kırmızıya döndü.
   Sonra değeri geri aldım.
-
-### K2.1 Seçilen Uygulama
-- **Site / uygulama:**
-- **Neden seçildi:**
-- **Test edilen akışlar (en az 2):**
-
-### K2.2 Senaryo Tablosu
-
-| Feature Dosyası | Senaryo Sayısı | Pozitif/Negatif | Scenario Outline? | Kısa Açıklama |
-|---|---|---|---|---|
-
-### K2.3 Page Object Model Yapısı
-
-| Page Sınıfı | Sorumluluğu (hangi sayfa/eleman) |
-|---|---|
-
-### K2.4 Bekleme (Wait) Stratejisi
-
-### K2.5 Karşılaşılan Sorunlar ve Çözümler
-
-### K2.6 Çalıştırma Sonucu

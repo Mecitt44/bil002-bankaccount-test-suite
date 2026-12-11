@@ -707,10 +707,10 @@ görüntüsü ekliyor.
 | Sorun | Çözüm |
 |---|---|
 | Ortamdaki eski `chromedriver` (v147) PATH'te olduğu için Chrome 158 ile oturum açılamadı: `session not created`. | PATH'teki eski sürücü devreden çıkarıldı. Sürücü, Selenium Manager'ın tarayıcı sürümüne göre otomatik indirmesine bırakıldı. Gerekirse farklı bir Chrome/Chromium `-Dchrome.binary` ile seçilebiliyor. |
-| Sepet rozeti tıklamadan hemen sonra okunduğunda bazen eski değer geliyordu. | Ekle/çıkar metotları, butonun durum değiştirmesini (Add ↔ Remove) bekledikten sonra dönüyor. |
-| Sepet boşken rozet elemanı DOM'da hiç olmuyor, bu yüzden beklemek zaman aşımına düşüyordu. | `sepetteKacUrunVar()` önce elemanın var olup olmadığına bakıyor (`findElements(...).isEmpty()`), yoksa 0 döndürüyor. |
-| Ürün butonlarının locator'ı her ürün için ayrı. | `data-test` kimliği ürün adından türetiliyor (`Sauce Labs Backpack` → `add-to-cart-sauce-labs-backpack`), böylece tek metot tüm ürünleri karşılıyor. |
-| Senaryolar arasında sepet durumu taşınabilirdi. | Her senaryo yeni bir tarayıcı oturumunda çalışıyor (`TestBaglami` + `@After` ile `quit`). |
+| (Önlem) Rozet, tıklamadan hemen sonra okunursa React güncellemesi bitmeden eski değer okunabilir. | Ekle/çıkar metotları, butonun durum değiştirmesini (Add ↔ Remove) bekledikten sonra dönüyor. |
+| (Önlem) Sepet boşken rozet elemanı DOM'da hiç olmuyor; görünürlük beklemesi zaman aşımına düşerdi. | `sepetteKacUrunVar()` önce elemanın var olup olmadığına bakıyor (`findElements(...).isEmpty()`), yoksa 0 döndürüyor. |
+| (Tasarım) Ürün butonlarının locator'ı her ürün için ayrı. | `data-test` kimliği ürün adından türetiliyor (`Sauce Labs Backpack` → `add-to-cart-sauce-labs-backpack`), böylece tek metot tüm ürünleri karşılıyor. |
+| (Önlem) Senaryolar arasında sepet durumu taşınabilir. | Her senaryo yeni bir tarayıcı oturumunda çalışıyor (`TestBaglami` + `@After` ile `quit`). |
 
 ### K2.6 Çalıştırma Sonucu
 

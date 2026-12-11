@@ -721,8 +721,9 @@ Komut: `mvn test -Dheadless=true` (Chromium 158, headless).
 [INFO] BUILD SUCCESS
 ```
 
-- **9 senaryo, 17 çalıştırma: hepsi geçti.** HTML raporu `target/cucumber-rapor/index.html` dosyasında. Repo, GitHub
-  Actions'ta da (`.github/workflows/ci.yml`) aynı komutla headless Chrome üzerinde çalışıyor.
+- **9 senaryo, 17 çalıştırma: hepsi geçti.** HTML raporu `target/cucumber-rapor/index.html` dosyasında.
+- **GitHub Actions'ta da yeşil:** [çalıştırma #48763114011](https://github.com/Mecitt44/bil002-selenium-cucumber/actions/runs/48763114011)
+  aynı komutla headless Chrome üzerinde **17/17 geçti** (32 sn). Cucumber HTML raporu artifact olarak yükleniyor.
 - **Doğrulamaların gerçekten çalıştığını kontrol ettim.** `odeme.feature` dosyasında beklenen ara toplamı kasıtlı
   olarak 39,99 yaptım. Senaryo `AssertionFailedError: expected: <39.99> but was: <39.98>` hatasıyla kırmızıya döndü.
   Sonra değeri geri aldım.
